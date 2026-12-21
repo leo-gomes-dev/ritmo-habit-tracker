@@ -4,10 +4,19 @@ export const ACTIVITY_CATEGORIES = [
   "Mobilidade",
   "Bem-estar",
 ] as const;
+export const ACTIVITY_PERIODS = ["Manhã", "Tarde", "Noite", "Qualquer horário"] as const;
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
-export type ActivityPeriod = "Manhã" | "Tarde" | "Noite" | "Qualquer horário";
+export type ActivityPeriod = (typeof ACTIVITY_PERIODS)[number];
 export type DateKey = string;
+
+export function isActivityCategory(value: string): value is ActivityCategory {
+  return ACTIVITY_CATEGORIES.some((category) => category === value);
+}
+
+export function isActivityPeriod(value: string): value is ActivityPeriod {
+  return ACTIVITY_PERIODS.some((period) => period === value);
+}
 
 export interface Activity {
   id: string;

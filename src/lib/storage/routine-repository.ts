@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { doc, getDoc, getFirestore, setDoc } from "firebase/firestore";
-import { ACTIVITY_CATEGORIES, INITIAL_ROUTINE, type ActivityCategory, type ActivityPeriod, type RoutineData } from "@/lib/routine";
+import { INITIAL_ROUTINE, isActivityCategory, isActivityPeriod, type RoutineData } from "@/lib/routine";
 
 export const ROUTINE_STORAGE_KEY = "ritmo:lidia-gomes:v1";
 
@@ -14,22 +14,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isActivityCategory(value: unknown): value is ActivityCategory {
-  return ACTIVITY_CATEGORIES.some((category) => category === value);
-}
-
-function isActivityPeriod(value: unknown): value is ActivityPeriod {
-  return ["Manhã", "Tarde", "Noite", "Qualquer horário"].some((period) => period === value);
-}
-
 function isRoutineData(value: unknown): value is RoutineData {
   if (!isRecord(value) || !Array.isArray(value.activities) || !isRecord(value.completions)) return false;
   const activitiesValid = value.activities.every((activity) => isRecord(activity) &&
     typeof activity.id === "string" && typeof activity.name === "string" &&
-    isActivityCategory(activity.category) && isActivityPeriod(activity.period));
+    typeof activity.category === "string" && isActivityCategory(activity.category) &&
+    typeof activity.period === "string" && isActivityPeriod(activity.period));
   const completionsValid = Object.values(value.completions).every((day) => Array.isArray(day) && day.every((completion) =>
     isRecord(completion) && typeof completion.activityId === "string" &&
-    typeof completion.activityName === "string" && isActivityCategory(completion.category)));
+    typeof completion.activityName === "string" && typeof completion.category === "string" &&
+    isActivityCategory(completion.category)));
   return activitiesValid && completionsValid;
 }
 

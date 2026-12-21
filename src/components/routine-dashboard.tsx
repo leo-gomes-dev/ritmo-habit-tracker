@@ -28,6 +28,8 @@ import {
   getCurrentStreak,
   getTodayKey,
   getWeekDates,
+  isActivityCategory,
+  isActivityPeriod,
   shiftDate,
   type Activity,
   type ActivityCategory,
@@ -54,8 +56,8 @@ function categoryTone(category: ActivityCategory) {
   return 'blue';
 }
 
-function emptyForm() {
-  return { name: '', category: 'Força' as ActivityCategory, period: 'Manhã' as ActivityPeriod };
+function emptyForm(): { name: string; category: ActivityCategory; period: ActivityPeriod } {
+  return { name: '', category: 'Força', period: 'Manhã' };
 }
 
 export default function RoutineDashboard() {
@@ -233,7 +235,7 @@ export default function RoutineDashboard() {
 
       {formOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }}><section className="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
         <div className="modal-heading"><div><p className="eyebrow">SUA ROTINA</p><h2 id="activity-modal-title">{editingId ? 'Editar atividade' : 'Nova atividade'}</h2></div><button className="icon-button" type="button" onClick={() => setFormOpen(false)} aria-label="Fechar"><X size={18} /></button></div>
-        <form onSubmit={saveActivity} className="activity-form"><label>Nome da atividade<input autoFocus required maxLength={60} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Ex.: Pilates, corrida leve…" /></label><div className="form-row"><label>Categoria<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value as ActivityCategory })}>{ACTIVITY_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label><label>Turno<select value={form.period} onChange={(event) => setForm({ ...form, period: event.target.value as ActivityPeriod })}>{PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}</select></label></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancelar</button><button className="primary-button" type="submit">{editingId ? 'Salvar alterações' : 'Adicionar à rotina'}</button></div></form>
+        <form onSubmit={saveActivity} className="activity-form"><label>Nome da atividade<input autoFocus required maxLength={60} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Ex.: Pilates, corrida leve…" /></label><div className="form-row"><label>Categoria<select value={form.category} onChange={(event) => { const category = event.target.value; if (isActivityCategory(category)) setForm({ ...form, category }); }}>{ACTIVITY_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label><label>Turno<select value={form.period} onChange={(event) => { const period = event.target.value; if (isActivityPeriod(period)) setForm({ ...form, period }); }}>{PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}</select></label></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancelar</button><button className="primary-button" type="submit">{editingId ? 'Salvar alterações' : 'Adicionar à rotina'}</button></div></form>
       </section></div>}
     </main>
   );
