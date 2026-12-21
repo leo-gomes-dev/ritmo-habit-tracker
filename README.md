@@ -1,6 +1,6 @@
-# Ritmo ó Habit Tracker
+# Ritmo √¢‚Ç¨‚Äù Habit Tracker
 
-Um aplicativo leve para acompanhar h·bitos di·rios, manter sequÍncias e celebrar progresso constante.
+Um aplicativo leve para acompanhar h√°bitos di√°rios, manter sequ√™ncias e celebrar progresso constante.
 
 ## Tecnologias
 
@@ -9,7 +9,7 @@ Um aplicativo leve para acompanhar h·bitos di·rios, manter sequÍncias e celebrar
 - Tailwind CSS 4
 - React 19
 
-## ComeÁar
+## Come√ßar
 
 Requer Node.js 20.9 ou superior e npm.
 
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000). Para gerar a vers„o de produÁ„o, use `npm run build` e `npm start`.
+Abra [http://localhost:3000](http://localhost:3000). Para gerar a vers√£o de produ√ß√£o, use `npm run build` e `npm start`.
 
 ## Estrutura
 
@@ -27,9 +27,9 @@ src/
   app/
     globals.css   # estilos globais e tema
     layout.tsx    # layout raiz e metadados
-    page.tsx      # painel e interaÁ„o de h·bitos
-  components/     # componentes reutiliz·veis
-  lib/            # utilit·rios e lÛgica compartilhada
+    page.tsx      # painel e intera√ß√£o de h√°bitos
+  components/     # componentes reutiliz√°veis
+  lib/            # utilit√°rios e l√≥gica compartilhada
 ```
 
-Os h·bitos de exemplo ficam em memÛria nesta primeira vers„o e voltam ao estado inicial ao recarregar a p·gina.
+Os h√°bitos de exemplo ficam em mem√≥ria nesta primeira vers√£o e voltam ao estado inicial ao recarregar a p√°gina.

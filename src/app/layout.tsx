@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
 import "./globals.css";
-export const metadata: Metadata = { title: "Ritmo ó h·bitos que ficam", description: "Acompanhe seus h·bitos, celebre sequÍncias e construa uma rotina leve." };
+export const metadata: Metadata = { title: "Ritmo √¢‚Ç¨‚Äù h√°bitos que ficam", description: "Acompanhe seus h√°bitos, celebre sequ√™ncias e construa uma rotina leve." };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="pt-BR"><body>{children}</body></html>; }
