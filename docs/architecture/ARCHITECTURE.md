@@ -1,48 +1,35 @@
 # Arquitetura
 
-## Stack e implantação
+## Stack e apresentação
 
-O Ritmo usa Next.js 15 com App Router, React 19, TypeScript estrito, Tailwind CSS 4 e `lucide-react`. O Next.js exporta arquivos estáticos para `out/`; o GitHub Actions instala dependências, executa lint e build e publica esse artefato no GitHub Pages.
-
-## Organização
-
-```text
-src/
-  app/          rota, layout, metadados e estilos globais
-  components/   painel interativo e componentes de interface
-  lib/
-    routine.ts  modelo de domínio e funções puras de calendário/progresso
-    storage/    contrato e implementações de persistência
-docs/
-  product/      objetivos, fluxos e regras de produto
-  architecture/ arquitetura e decisões técnicas
-  design/       tokens e padrões visuais
-```
-
-`page.tsx` encaminha para o `RoutineDashboard`, o limite interativo que controla formulário, seleção de data e estados visuais. O domínio de rotina e os cálculos permanecem em `src/lib/routine.ts`.
+O Ritmo usa Next.js 15 com App Router, React 19, TypeScript estrito, Tailwind CSS 4, `lucide-react`, `Plus Jakarta Sans` e `Nunito`. As fontes são carregadas com `next/font/google`. `RoutineDashboard` concentra os controles interativos; o modelo, as datas e os cálculos ficam em `src/lib/routine.ts`.
 
 ## Modelo de dados
 
-- `Activity`: identificador, nome, categoria e turno definidos na rotina atual.
-- `Completion`: snapshot do identificador, nome e categoria da atividade concluída.
-- `RoutineData`: definições atuais e mapa `completions` de chave de data ISO para snapshots concluídos.
+- `Activity`: id, nome, categoria e turno da rotina atual.
+- `Completion`: snapshot do id, nome e categoria registrados como feitos.
+- `DayWellness`: copos de água, humor opcional e nota curta opcional por data.
+- `ProfileSettings`: miniatura Base64 opcional, desenho do avatar e cor.
+- `RoutineData`: atividades, mapa de conclusões, mapa de bem-estar e perfil.
 
-O snapshot mantém o histórico legível quando uma atividade atual é renomeada ou removida. A conclusão é identificada pela combinação de atividade e data.
+As conclusões guardam snapshots para que o histórico continue legível se uma atividade for editada ou excluída. Água e humor usam a mesma chave de data `YYYY-MM-DD`.
 
-## Datas e cálculos
+## Datas e regras derivadas
 
-A data atual é obtida com `Intl.DateTimeFormat` no fuso `America/Sao_Paulo`. As datas selecionadas são chaves `YYYY-MM-DD`; deslocamentos e comparações semanais usam UTC para evitar alterações por fuso ou horário de verão. O resumo semanal sempre calcula segunda a domingo da semana atual. A sequência parte de hoje quando há conclusão hoje; caso contrário verifica a partir de ontem e conta dias consecutivos com ao menos um registro.
+A data atual é calculada em `America/Sao_Paulo`. Chaves ISO e aritmética UTC mantêm a navegação estável. A semana atual começa na segunda-feira. A sequência atual conta dias consecutivos com pelo menos uma conclusão. O total de XP é o número de conclusões históricas multiplicado por 10; o nível avança a cada 100 XP. Medalhas são derivadas dos dados históricos e não são contadores gravados separadamente.
 
-## Repositório de persistência
+## Persistência e migração
 
-`RoutineRepository` expõe `load()` e `save()` assíncronos e informa o modo ativo. `LocalStorageRoutineRepository` é o padrão e usa a chave versionada `ritmo:lidia-gomes:v1`. A leitura valida o formato básico e devolve uma rotina inicial quando não há valor ou o JSON está inválido.
+`RoutineRepository` define `load()` e `save()`. O adaptador local usa `ritmo:lidia-gomes:v1`. A normalização valida atividades, conclusões, humor, água e perfil. Registros antigos que ainda não tenham `wellness` ou `profile` são carregados com valores padrão, preservando rotina e histórico existentes.
 
-Quando `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` e `NEXT_PUBLIC_FIREBASE_APP_ID` estão presentes no build, `FirebaseRoutineRepository` usa Firestore no documento `routines/lidia-gomes`. Ele também mantém o cache local; falhas remotas voltam ao cache para preservar o uso local. O SDK é inicializado somente no navegador.
+O adaptador Firestore é criado quando as quatro variáveis `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` e `NEXT_PUBLIC_FIREBASE_APP_ID` existem durante o build. Usa `routines/lidia-gomes` e conserva cache local. Configuração Firebase não é segredo de servidor; nunca inserir service account em `NEXT_PUBLIC_*`. Regras Firestore precisam autorizar acesso com segurança. Sem autenticação, não se deve abrir leitura e escrita publicamente para um perfil pessoal.
 
-O Firebase Web config é público e incorporado ao JavaScript estático. Não colocar credenciais administrativas ou service account em variáveis `NEXT_PUBLIC_*`. O projeto Firebase precisa definir regras de leitura e gravação adequadas. Como o produto não tem autenticação, a ativação de Firestore deve vir acompanhada de uma estratégia de acesso segura; o app não tenta abrir regras automaticamente.
+A foto escolhida é decodificada no navegador, reduzida proporcionalmente para até 360 px e codificada como JPEG com qualidade controlada antes de entrar no modelo. A seleção também aceita desenho e cor para não depender de foto.
 
-O workflow aceita os valores em GitHub Actions Variables ou Secrets com o mesmo nome. Variáveis ausentes deixam o build no modo local. O arquivo `.env.example` lista a configuração suportada sem valores reais.
+## Fluxo de interface
 
-## Estados e limitações
+O dashboard seleciona a data e carrega o repositório no cliente. Interações atualizam a tela e salvam o modelo completo. A celebração é uma mensagem breve com elementos CSS, sem conteúdo essencial transmitido só por animação; `prefers-reduced-motion` remove transições e confetes animados.
 
-O painel aguarda hidratação para escolher a data correta e carregar dados no navegador. Sem Firebase, os dados existem apenas no navegador e dispositivo em que foram criados. Em configuração Firebase sem regras compatíveis, a cópia local continua funcionando; os dados não são sincronizados até o Firestore autorizar as operações.
+## Build e publicação
+
+O Next.js exporta `out/` estaticamente. O workflow do GitHub Pages fornece as variáveis Firebase opcionais de Actions Variables ou Secrets e executa instalação, lint, build e publicação. Sem as quatro variáveis essenciais, a saída usa armazenamento local.

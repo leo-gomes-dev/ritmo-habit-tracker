@@ -1,33 +1,39 @@
 # Tokens de Design
 
-O Ritmo utiliza uma base neutra, suave e acolhedora, com tons de verde botânico para indicar progresso e detalhes discretos em âmbar. Mantenha o contraste legível e evite introduzir cores arbitrárias quando um token já atender à necessidade.
+## Direção visual
 
-## Paleta de Cores
+O Ritmo deve parecer alegre, atual e acolhedor para uma adolescente. A interface convida ao movimento e comemora pequenas vitórias, sem linguagem de cobrança, metas punitivas ou comparações. Use cartões leves, cantos arredondados, sombras discretas coloridas e ilustrações em SVG do `lucide-react`.
 
-| Token | Valor | Uso |
+## Paleta
+
+| Token CSS | Valor | Uso |
 | --- | --- | --- |
-| `paper` | `#F7F8F4` | Fundo da aplicação |
-| `surface` | `#FFFFFF` | Cards e linhas de hábitos |
-| `ink` | `#1C2B25` | Texto principal |
-| `muted` | `#77847B` | Texto de apoio |
-| `green` | `#256B50` | Marca e destaque principal |
-| `green-soft` | `#E6F2E9` | Estados concluídos e preenchimentos suaves |
-| `line` | `#E8EBE5` | Divisórias e bordas sutis |
-| `amber` | `#DF9951` | Pequenos detalhes decorativos |
+| `--canvas` | `#FAF8FF` | Fundo lilás muito claro |
+| `--surface` | `#FFFFFF` | Cartões, diálogos e campos |
+| `--ink` | `#231F36` | Texto principal |
+| `--muted` | `#6E6A86` | Texto de apoio e metadados |
+| `--primary` | `#7C5DFA` | Marca, ações, foco e progresso de XP |
+| `--primary-soft` | `#EFEBFF` | Destaques e fundos suaves de roxo |
+| `--mint` | `#10B981` | Atividades concluídas e estado positivo |
+| `--mint-soft` | `#D1FAE5` | Fundos de conclusão |
+| `--coral` | `#FF7A6B` | Sequência, carinho e pequenos destaques |
+| `--sun` | `#FBBF24` | Estrelas, pontos e medalhas |
+| `--line` | `#EAE6F8` | Bordas e divisórias delicadas |
 
-As variáveis CSS existentes `--paper`, `--ink`, `--muted` e `--green` estão definidas em `src/app/globals.css`. Ao utilizar utilitários do Tailwind para esses valores, exponha-os por meio dos tokens `@theme` do Tailwind CSS 4 na folha de estilos global (por exemplo, `--color-paper`) e dê preferência a classes como `bg-paper` e `text-ink`.
+As cores são definidas em `src/app/globals.css`. Preserve os valores dos tokens e prefira suas variáveis a cores avulsas.
 
 ## Tipografia
 
-Utilize uma pilha de fontes *sans-serif* legível do sistema para os textos da interface. Utilize Georgia ou uma fonte serifada compatível para títulos editoriais grandes e destaques numéricos selecionados. Mantenha os textos do corpo confortáveis e concisos; use rótulos pequenos em caixa alta com espaçamento entre letras com moderação apenas para metadados de seção, nunca para instruções essenciais.
+`Plus Jakarta Sans` é carregada por `next/font/google` para títulos e números de destaque. `Nunito` é a fonte do corpo, dos controles e da interface, com desenho arredondado e legível. Use pesos fortes com moderação para títulos curtos e chamadas. Não use Georgia ou estilo editorial serifado.
 
-## Formas, Espaçamento e Layout
+## Forma, espaço e componentes
 
-- Utilize um ritmo de espaçamento consistente baseado na escala padrão do Tailwind; reserve espaçamentos maiores para a separação entre seções.
-- Utilize cantos arredondados médios para linhas e controles, e cantos maiores para cards de destaque. Mantenha as bordas sutis e as sombras suaves.
-- Centralize o conteúdo principal em uma coluna delimitada, preserve espaços em branco generosos e empilhe ou compacte painéis secundários em telas estreitas.
-- Utilize preenchimento verde e um ícone de marcação (*check*) para comunicar a conclusão; não dependa apenas da cor.
+- Use cartões claros, bordas finas, sombras coloridas muito suaves e raios entre 12 e 20 px.
+- Mantenha botões grandes o bastante para toque, foco visível e rótulo acessível.
+- Em telas estreitas, empilhe cartões de água e humor e mantenha atividades fáceis de tocar.
+- Use ícones SVG do `lucide-react`; não introduza emojis crus na interface ou no código.
+- As medalhas bloqueadas permanecem legíveis e discretas, sem aparência de punição.
 
-## Estados de Interação
+## Movimento e tom
 
-Forneça estados visíveis de *hover* e foco pelo teclado. Torne as linhas clicáveis e os botões de formulário grandes o suficiente para o toque. Mantenha as transições curtas e discretas. Respeite as preferências de movimento reduzido (*reduced-motion*) ao adicionar animações. Símbolos decorativos devem ficar ocultos para tecnologias assistivas quando não transmitirem um significado único.
+Use transições rápidas, celebrações pequenas e confetes sutis ao concluir uma atividade. Respeite `prefers-reduced-motion`, removendo animações quando a pessoa solicitar movimento reduzido. Escreva em português brasileiro, com frases positivas e leves como “Bora se movimentar!”, “Minha rotina de hoje” e “Sua evolução”. Evite cobrança por metas ou sequências.

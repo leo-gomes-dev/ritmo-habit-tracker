@@ -2,48 +2,45 @@
 
 ## Resumo
 
-O Ritmo é um web app pessoal para Lidia Gomes acompanhar uma rotina de treinos e bem-estar. O produto oferece um plano diário flexível, registros por data e sinais simples de consistência, sem comparação social ou pressão por desempenho.
+O Ritmo é um web app pessoal para Lidia Gomes, de 12 anos, acompanhar treinos, água, humor e energia. O produto celebra movimento e autocuidado com leveza: descanso e ritmos diferentes fazem parte da rotina, e os indicadores não servem para pressionar.
 
 ## Público e necessidade
 
-Lidia precisa organizar atividades físicas e cuidados pessoais, marcar o que realizou e consultar sua evolução. O painel deve tornar a rotina fácil de ajustar e permitir que o histórico continue disponível depois de fechar ou recarregar a página.
+Lidia precisa organizar atividades que gosta, lembrar de se hidratar e registrar como se sentiu. A experiência deve ser acolhedora, fácil de entender e funcionar bem em dispositivos móveis.
 
 ## Objetivos
 
-- Abrir automaticamente na data atual de São Paulo e oferecer navegação por dias e calendário.
-- Incluir exemplos de treino de força, cardio/caminhada, alongamento e hidratação.
-- Permitir adicionar, editar e excluir atividades, definindo nome, categoria e turno.
-- Marcar e desmarcar a conclusão de cada atividade na data selecionada.
-- Calcular o progresso diário, os dias ativos da semana atual (segunda a domingo) e a sequência com base nos registros reais.
-- Exibir histórico por data e permitir abrir qualquer dia registrado.
-- Salvar imediatamente no dispositivo e permitir ativar Firestore com configuração explícita.
+- Abrir na data atual de São Paulo e navegar por datas anteriores ou futuras.
+- Criar, editar, excluir e concluir atividades com categoria e turno.
+- Mostrar progresso do dia, semana atual (segunda a domingo), sequência e histórico real.
+- Conceder 10 XP por atividade concluída, calcular níveis e mostrar medalhas por conquistas.
+- Registrar até oito copos de água por dia, humor e uma nota opcional.
+- Permitir personalizar o avatar com foto ou desenho e cor.
+- Persistir dados no dispositivo e permitir Firestore opcional.
+- Usar linguagem leve, celebrações sutis e respeito a movimento reduzido.
+
+## Regras de experiência
+
+- Conclusões, água, humor e nota pertencem à data selecionada e aparecem no histórico.
+- Cada copo registrado conta para uma referência visual de oito; a meta é um convite, nunca um requisito de sucesso.
+- O humor pode ser “Cheia de energia”, “Bem”, “Cansada” ou “Orgulhosa”; a nota é opcional.
+- Cada conclusão vale 10 XP. O total é derivado do histórico para evitar recompensas duplicadas; retirar uma conclusão também retira seus pontos.
+- Os níveis sobem a cada 100 XP e têm nomes positivos. Medalhas são permanentes quando a condição é encontrada no histórico: primeira atividade, três dias consecutivos, cinco dias ativos em uma semana ou meta de água em algum dia.
+- A sequência não deve ser apresentada como falha quando é zero; o texto enfatiza movimento sem pressa.
+- O avatar aceita foto de imagem até 10 MB, reduzida no navegador a no máximo 360 px e JPEG antes de ser salva. Há opções ilustradas e cores, e a foto pode ser removida.
+- Uma imagem de perfil é dado pessoal: o app não compartilha a foto com outros usuários. Com Firestore configurado, o perfil e a imagem também podem ir para o documento pessoal; isso requer regras seguras.
+- A celebração ao concluir atividade ou alcançar a meta de água é breve e desaparece sozinha. A preferência `prefers-reduced-motion` reduz animação.
 
 ## Fora de escopo
 
-O produto não inclui autenticação, compartilhamento, lembretes, prescrição de exercícios, integração com dispositivos ou aconselhamento médico. A configuração Firestore é opcional e exige regras seguras preparadas no projeto Firebase; não é criado um sistema de identidade.
-
-## Fluxos principais
-
-1. Ao abrir o painel, a data corrente é calculada no fuso `America/Sao_Paulo`, e a rotina é carregada do repositório configurado.
-2. Lidia navega entre datas pelo calendário, pelos botões anterior/próximo ou pelos dias da semana.
-3. Ela conclui uma atividade; o registro daquela data é atualizado e os indicadores são recalculados.
-4. Ela cria, edita ou exclui uma atividade da rotina. Registros históricos guardam uma cópia do nome e da categoria concluídos.
-5. Ao selecionar uma data do histórico, a rotina abre naquele dia.
-
-## Regras de produto
-
-- As datas são chaves `AAAA-MM-DD`; operações de calendário usam dias UTC para evitar deslocamentos de horário de verão, e a data corrente usa São Paulo.
-- O indicador semanal cobre a semana corrente de segunda a domingo, mesmo ao consultar outra data.
-- A sequência conta dias consecutivos com ao menos uma atividade concluída; se hoje ainda não houver conclusão, começa a verificar pelo dia anterior.
-- Apagar uma atividade remove sua definição atual, mas preserva o snapshot de nome e categoria no histórico.
-- A rotina sem atividades é válida; nesse caso o progresso diário é zero.
-- Uma falha do Firestore conserva a cópia local. A interface identifica se está no modo local ou se há configuração Firebase ativa.
+Não há autenticação, rede social, competição, prescrição de exercícios, diagnóstico de saúde ou integração com dispositivos. O painel oferece organização pessoal, não aconselhamento médico.
 
 ## Critérios de aceite
 
-- Data atual, calendário, navegação anterior/próximo e datas de histórico funcionam sem recarregar a página.
-- Atividades podem ser adicionadas, editadas e excluídas com nome obrigatório, categoria e turno.
-- Conclusões são independentes por data e permanecem após recarregar o navegador.
-- Semana e sequência refletem os registros persistidos, sem valores de demonstração.
-- A interface possui rótulos acessíveis, estados de foco visíveis e layout responsivo.
-- Sem variáveis Firebase, o app funciona somente com localStorage.
+- O painel seleciona a data de São Paulo no primeiro carregamento e todos os registros são separados por data.
+- Atividades suportam CRUD e estados concluídos independentes por data.
+- O resumo semanal e a sequência refletem os registros; XP, nível e medalhas são derivados sem valores ilustrativos.
+- Água, humor, nota e avatar permanecem após recarregar a página.
+- Dados da versão anterior em `ritmo:lidia-gomes:v1` mantêm atividades e conclusões; campos novos recebem valores padrão.
+- Sem configuração Firebase, o app usa localStorage. Com a configuração presente, tenta Firestore e mantém cache local.
+- UI responsiva, acessível por teclado, em português e com suporte a movimento reduzido.

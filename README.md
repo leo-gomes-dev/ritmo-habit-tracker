@@ -1,15 +1,16 @@
-# Ritmo — rotina de treinos
+# Ritmo — no seu ritmo, do seu jeito
 
-O Ritmo é um painel pessoal de acompanhamento de treinos e bem-estar. Acompanhe atividades por dia, veja o progresso semanal e revisite os registros concluídos.
+O Ritmo é um cantinho pessoal para Lidia acompanhar movimento e bem-estar com alegria e sem cobranças. A rotina guarda treinos, água e como foi o dia, além de celebrar cada passo com XP e medalhas.
 
-## Funcionalidades
+## O que tem por aqui
 
-- Abertura automática na data atual de São Paulo, com calendário e navegação entre dias.
-- Atividades iniciais de força, cardio, mobilidade e bem-estar.
-- Criação, edição, exclusão e conclusão diária de atividades com categoria e turno.
-- Progresso diário, resumo de segunda a domingo e sequência calculados pelos registros salvos.
-- Histórico dos dias concluídos, com acesso rápido à rotina daquela data.
-- Persistência local imediata e adaptador opcional para Firebase Firestore.
+- Data atual de São Paulo, calendário e navegação pelo histórico.
+- Atividades de força, cardio, mobilidade e bem-estar, com criação, edição e exclusão.
+- Progresso diário e semanal e sequência calculados com registros reais.
+- 10 XP por atividade concluída, níveis e quatro conquistas positivas.
+- Contador diário de água, humor e nota opcional.
+- Perfil personalizável com foto redimensionada ou avatar ilustrado e cores.
+- Salvamento no navegador e adaptador opcional para Firebase Firestore.
 
 ## Desenvolvimento
 
@@ -20,32 +21,30 @@ npm ci
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000). Antes de publicar, execute:
+Abra [http://localhost:3000](http://localhost:3000). Valide com:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-## Armazenamento
+## Dados e Firebase
 
-Sem configuração Firebase, os dados ficam no `localStorage` do navegador, sob a chave `ritmo:lidia-gomes:v1`. Eles permanecem nesse dispositivo e navegador.
+Por padrão, tudo fica no armazenamento local deste navegador com a chave `ritmo:lidia-gomes:v1`. Uma foto é reduzida para até 360 px e salva como JPEG Base64. Os dados não são enviados a outros usuários.
 
-Para habilitar Firestore, preencha as variáveis `NEXT_PUBLIC_FIREBASE_*` listadas em `.env.example`. O workflow do GitHub Pages lê primeiro as variáveis do repositório e, como alternativa, os secrets com os mesmos nomes. Como essas variáveis são incorporadas no site estático, use apenas a configuração web pública do Firebase, nunca credenciais de servidor.
-
-O adaptador lê e grava o documento `routines/lidia-gomes`. As regras de segurança do Firestore precisam autorizar esse documento para que a nuvem funcione. A aplicação não inclui autenticação; não use regras abertas para dados pessoais. Se a leitura ou gravação remota falhar, o aplicativo mantém o cache local e continua utilizável.
+Para tentar sincronizar com Firestore, configure as quatro variáveis essenciais de `.env.example` no ambiente de build. O GitHub Actions lê Actions Variables e, como alternativa, Secrets com os mesmos nomes. A configuração web `NEXT_PUBLIC_*` aparece no JavaScript público do site; não coloque credenciais de servidor nesse grupo. Firestore usa o documento `routines/lidia-gomes` e precisa de regras de acesso adequadas. O projeto ainda não tem autenticação, portanto não use regras abertas para dados pessoais. Se o serviço remoto não autorizar uma operação, o cache local continua disponível.
 
 ## Estrutura
 
 ```text
 src/
-  app/          rota principal, layout e tema
-  components/   painel interativo de rotina
-  lib/          modelo de rotina, datas e repositórios de armazenamento
+  app/          layout, rota e tokens visuais
+  components/   dashboard e controles da rotina
+  lib/          modelo, cálculos e adaptadores de armazenamento
 docs/
-  product/      requisitos de produto
-  architecture/ arquitetura e fluxo de dados
-  design/       tokens visuais
+  product/      requisitos e experiência
+  architecture/ decisões e fluxo de dados
+  design/       paleta, tipografia e componentes visuais
 ```
 
-O site é exportado estaticamente pelo Next.js e publicado no GitHub Pages pelo workflow em `.github/workflows/deploy.yml`.
+O Next.js gera um site estático em `out/`, publicado no GitHub Pages pelo workflow `.github/workflows/deploy.yml`.

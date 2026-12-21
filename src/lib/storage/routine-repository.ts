@@ -1,6 +1,20 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { doc, getDoc, getFirestore, setDoc } from "firebase/firestore";
-import { INITIAL_ROUTINE, isActivityCategory, isActivityPeriod, type RoutineData } from "@/lib/routine";
+import {
+  DAILY_WATER_GOAL,
+  DEFAULT_PROFILE,
+  INITIAL_ROUTINE,
+  isActivityCategory,
+  isActivityPeriod,
+  isAvatarColor,
+  isAvatarIcon,
+  isMood,
+  type Activity,
+  type Completion,
+  type DayWellness,
+  type ProfileSettings,
+  type RoutineData,
+} from "@/lib/routine";
 
 export const ROUTINE_STORAGE_KEY = "ritmo:lidia-gomes:v1";
 
@@ -14,17 +28,53 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isRoutineData(value: unknown): value is RoutineData {
-  if (!isRecord(value) || !Array.isArray(value.activities) || !isRecord(value.completions)) return false;
-  const activitiesValid = value.activities.every((activity) => isRecord(activity) &&
-    typeof activity.id === "string" && typeof activity.name === "string" &&
-    typeof activity.category === "string" && isActivityCategory(activity.category) &&
-    typeof activity.period === "string" && isActivityPeriod(activity.period));
-  const completionsValid = Object.values(value.completions).every((day) => Array.isArray(day) && day.every((completion) =>
-    isRecord(completion) && typeof completion.activityId === "string" &&
-    typeof completion.activityName === "string" && typeof completion.category === "string" &&
-    isActivityCategory(completion.category)));
-  return activitiesValid && completionsValid;
+function isActivity(value: unknown): value is Activity {
+  return isRecord(value) && typeof value.id === "string" && typeof value.name === "string" &&
+    typeof value.category === "string" && isActivityCategory(value.category) &&
+    typeof value.period === "string" && isActivityPeriod(value.period);
+}
+
+function isCompletion(value: unknown): value is Completion {
+  return isRecord(value) && typeof value.activityId === "string" && typeof value.activityName === "string" &&
+    typeof value.category === "string" && isActivityCategory(value.category);
+}
+
+function isDayWellness(value: unknown): value is DayWellness {
+  return isRecord(value) && typeof value.waterGlasses === "number" && Number.isInteger(value.waterGlasses) &&
+    value.waterGlasses >= 0 && value.waterGlasses <= DAILY_WATER_GOAL &&
+    (value.mood === null || (typeof value.mood === "string" && isMood(value.mood))) && typeof value.note === "string";
+}
+
+function isProfileSettings(value: unknown): value is ProfileSettings {
+  return isRecord(value) && (value.photoDataUrl === null || typeof value.photoDataUrl === "string") &&
+    typeof value.avatarIcon === "string" && isAvatarIcon(value.avatarIcon) &&
+    typeof value.avatarColor === "string" && isAvatarColor(value.avatarColor);
+}
+
+function normalizeRoutineData(value: unknown): RoutineData | null {
+  if (!isRecord(value) || !Array.isArray(value.activities) || !value.activities.every(isActivity) || !isRecord(value.completions)) return null;
+
+  const completions: Record<string, Completion[]> = {};
+  for (const [date, day] of Object.entries(value.completions)) {
+    if (!Array.isArray(day) || !day.every(isCompletion)) return null;
+    completions[date] = day;
+  }
+
+  const wellness: Record<string, DayWellness> = {};
+  if (value.wellness !== undefined) {
+    if (!isRecord(value.wellness)) return null;
+    for (const [date, day] of Object.entries(value.wellness)) {
+      if (!isDayWellness(day)) return null;
+      wellness[date] = day;
+    }
+  }
+
+  return {
+    activities: value.activities,
+    completions,
+    wellness,
+    profile: isProfileSettings(value.profile) ? value.profile : DEFAULT_PROFILE,
+  };
 }
 
 class LocalStorageRoutineRepository implements RoutineRepository {
@@ -35,8 +85,7 @@ class LocalStorageRoutineRepository implements RoutineRepository {
     try {
       const stored = window.localStorage.getItem(ROUTINE_STORAGE_KEY);
       if (!stored) return INITIAL_ROUTINE;
-      const parsed: unknown = JSON.parse(stored);
-      return isRoutineData(parsed) ? parsed : INITIAL_ROUTINE;
+      return normalizeRoutineData(JSON.parse(stored)) ?? INITIAL_ROUTINE;
     } catch {
       return INITIAL_ROUTINE;
     }
@@ -63,20 +112,21 @@ class FirebaseRoutineRepository implements RoutineRepository {
 
   async load(): Promise<RoutineData> {
     try {
-      const snapshot = await getDoc(doc(this.firestore, "routines", "lidia-gomes"));
+      const routineDocument = doc(this.firestore, "routines", "lidia-gomes");
+      const snapshot = await getDoc(routineDocument);
       const documentData: unknown = snapshot.data();
-      const remoteRoutine = isRecord(documentData) ? documentData.routine : undefined;
-      if (snapshot.exists() && isRoutineData(remoteRoutine)) {
+      const remoteRoutine = isRecord(documentData) ? normalizeRoutineData(documentData.routine) : null;
+      if (remoteRoutine) {
         await this.local.save(remoteRoutine);
         return remoteRoutine;
       }
       if (!snapshot.exists()) {
         const localData = await this.local.load();
-        await setDoc(doc(this.firestore, "routines", "lidia-gomes"), { routine: localData });
+        await setDoc(routineDocument, { routine: localData });
         return localData;
       }
     } catch {
-      // O cache local mantém o app utilizável quando Firestore não está acessível.
+      // O cache local mantém o app disponível se o Firestore não puder ser acessado.
     }
     return this.local.load();
   }
@@ -86,7 +136,7 @@ class FirebaseRoutineRepository implements RoutineRepository {
     try {
       await setDoc(doc(this.firestore, "routines", "lidia-gomes"), { routine: data });
     } catch {
-      // A cópia local continua salva; o acesso remoto pode depender das regras do Firestore.
+      // A cópia local continua salva; a nuvem depende das regras configuradas no Firebase.
     }
   }
 }
