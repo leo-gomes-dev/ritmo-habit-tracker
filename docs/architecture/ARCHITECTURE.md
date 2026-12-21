@@ -30,6 +30,14 @@ A foto escolhida é decodificada no navegador, reduzida proporcionalmente para a
 
 O dashboard seleciona a data e carrega o repositório no cliente. Interações atualizam a tela e salvam o modelo completo. A celebração é uma mensagem breve com elementos CSS, sem conteúdo essencial transmitido só por animação; `prefers-reduced-motion` remove transições e confetes animados.
 
+## PWA e modo offline
+
+`public/manifest.webmanifest` declara nome, idioma, modo standalone, cores e ícones relativos ao próprio manifest. `layout.tsx` adiciona o link do manifest, `themeColor`, metadados Apple Web App e o Apple touch icon. Os caminhos de metadados e registro do Service Worker incluem `/ritmo-habit-tracker` apenas no build de produção; em desenvolvimento usam a raiz.
+
+`PwaRegistrar` registra `public/sw.js` com escopo explícito do app. O Service Worker pré-armazena a navegação inicial, manifest e ícones. Navegações seguem network-first e usam a última página do app shell em caso de falha; scripts, estilos, fontes e imagens usam cache-first e são armazenados após resposta válida. A ativação remove versões antigas do cache Ritmo.
+
+Chrome apresenta o botão de instalação quando emite `beforeinstallprompt`. O Safari em iOS não emite esse evento; nesse caso o app mostra a instrução de compartilhamento e adição à Tela de Início. A instalação e o cache offline não substituem Firestore: os registros locais continuam no localStorage, e sincronização remota depende de rede e regras Firebase.
+
 ## Build e publicação
 
 O Next.js exporta `out/` estaticamente. O workflow do GitHub Pages fornece as variáveis Firebase opcionais de Actions Variables ou Secrets e executa instalação, lint, build e publicação. Sem as quatro variáveis essenciais, a saída usa armazenamento local.

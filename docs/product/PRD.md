@@ -2,11 +2,11 @@
 
 ## Resumo
 
-O Ritmo é um web app pessoal para Lidia Gomes, de 12 anos, acompanhar treinos, água, humor e energia. O produto celebra movimento e autocuidado com leveza: descanso e ritmos diferentes fazem parte da rotina, e os indicadores não servem para pressionar.
+O Ritmo é um web app pessoal para acompanhar treinos, água, humor e energia. O produto celebra movimento e autocuidado com leveza: descanso e ritmos diferentes fazem parte da rotina, e os indicadores não servem para pressionar.
 
 ## Público e necessidade
 
-Lidia precisa organizar atividades que gosta, lembrar de se hidratar e registrar como se sentiu. A experiência deve ser acolhedora, fácil de entender e funcionar bem em dispositivos móveis.
+Para quem precisa organizar atividades que gosta, lembrar de se hidratar e registrar como se sentiu. A experiência deve ser acolhedora, fácil de entender e funcionar bem em dispositivos móveis.
 
 ## Objetivos
 
@@ -17,6 +17,7 @@ Lidia precisa organizar atividades que gosta, lembrar de se hidratar e registrar
 - Registrar até oito copos de água por dia, humor e uma nota opcional.
 - Permitir personalizar o avatar com foto ou desenho e cor.
 - Persistir dados no dispositivo e permitir Firestore opcional.
+- Permitir instalar o Ritmo como PWA em Android/Chrome e iOS/Safari e abrir o app shell quando estiver sem conexão.
 - Usar linguagem leve, celebrações sutis e respeito a movimento reduzido.
 
 ## Regras de experiência
@@ -30,6 +31,8 @@ Lidia precisa organizar atividades que gosta, lembrar de se hidratar e registrar
 - O avatar aceita foto de imagem até 10 MB, reduzida no navegador a no máximo 360 px e JPEG antes de ser salva. Há opções ilustradas e cores, e a foto pode ser removida.
 - Uma imagem de perfil é dado pessoal: o app não compartilha a foto com outros usuários. Com Firestore configurado, o perfil e a imagem também podem ir para o documento pessoal; isso requer regras seguras.
 - A celebração ao concluir atividade ou alcançar a meta de água é breve e desaparece sozinha. A preferência `prefers-reduced-motion` reduz animação.
+- No Chrome/Android, mostrar “Instalar app” quando `beforeinstallprompt` estiver disponível. No Safari do iOS, orientar “Compartilhar > Adicionar à Tela de Início” fora do modo standalone.
+- O Service Worker tem escopo da pasta do projeto: no Pages, `/ritmo-habit-tracker/`; em desenvolvimento, `/`. Navegações usam rede primeiro e shell em cache como fallback offline; ativos estáticos usam cache primeiro.
 
 ## Fora de escopo
 
@@ -44,3 +47,5 @@ Não há autenticação, rede social, competição, prescrição de exercícios,
 - Dados da versão anterior em `ritmo:lidia-gomes:v1` mantêm atividades e conclusões; campos novos recebem valores padrão.
 - Sem configuração Firebase, o app usa localStorage. Com a configuração presente, tenta Firestore e mantém cache local.
 - UI responsiva, acessível por teclado, em português e com suporte a movimento reduzido.
+- Manifest, ícones instaláveis e Service Worker usam caminhos compatíveis com export estático e subcaminho do GitHub Pages.
+- Após abrir uma vez, o app shell e os ativos essenciais estão disponíveis sem rede; os dados locais continuam gravando no localStorage.

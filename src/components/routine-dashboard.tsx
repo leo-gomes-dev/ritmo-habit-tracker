@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import InstallAppButton from '@/components/install-app-button';
 import {
   Activity as ActivityIcon,
   ArrowLeft,
@@ -260,6 +261,7 @@ export default function RoutineDashboard() {
       <header className="app-header" id="inicio">
         <a className="brand" href="#inicio" aria-label="Ritmo, início"><span className="brand-symbol"><ActivityIcon size={20} strokeWidth={2.3} /></span><span>ritmo<span className="brand-period">.</span></span></a>
         <div className="header-date"><CalendarDays size={15} /><span>{selectedDate === todayKey ? 'HOJE' : 'DIA ESCOLHIDO'}</span><strong>{displayedDate}</strong></div>
+        <InstallAppButton />
         <button type="button" className="profile-chip" disabled={!data} onClick={() => { setPhotoError(''); setProfileOpen(true); }} aria-label="Personalizar perfil de Lidia Gomes">
           <span className="profile-avatar" style={{ backgroundColor: data?.profile.avatarColor ?? DEFAULT_PROFILE.avatarColor }}>
             {data?.profile.photoDataUrl ? <Image src={data.profile.photoDataUrl} alt="" width={38} height={38} unoptimized /> : <AvatarIllustration icon={data?.profile.avatarIcon ?? DEFAULT_PROFILE.avatarIcon} size={19} />}
