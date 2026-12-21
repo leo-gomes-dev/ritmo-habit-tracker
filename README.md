@@ -1,6 +1,6 @@
 # Ritmo — rotina de treinos
 
-O Ritmo é um painel pessoal de acompanhamento de treinos e bem-estar para Lidia Gomes. Acompanhe atividades por dia, veja o progresso semanal e revisite os registros concluídos.
+O Ritmo é um painel pessoal de acompanhamento de treinos e bem-estar. Acompanhe atividades por dia, veja o progresso semanal e revisite os registros concluídos.
 
 ## Funcionalidades
 
