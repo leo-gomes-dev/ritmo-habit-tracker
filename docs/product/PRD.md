@@ -1,40 +1,49 @@
-# Requisitos do Produto: Ritmo Habit Tracker
+# Requisitos do Produto: Ritmo
 
-## Resumo do Produto
+## Resumo
 
-O Ritmo ajuda as pessoas a construírem uma rotina diária constante por meio de uma lista de hábitos tranquila e sem atritos. O produto prioriza pequenas ações, progresso visível e consistência, sem a pressão de sequências ininterruptas (*streaks*).
+O Ritmo é um web app pessoal para Lidia Gomes acompanhar uma rotina de treinos e bem-estar. O produto oferece um plano diário flexível, registros por data e sinais simples de consistência, sem comparação social ou pressão por desempenho.
 
-## Problema e Público-Alvo
+## Público e necessidade
 
-Pessoas que desejam manter uma rotina gerenciável costumam ter dificuldade para lembrar das ações diárias e visualizar seu progresso. O Ritmo é voltado para indivíduos que buscam um rastreador de hábitos pessoal simples, sem configurações complexas ou competição social.
+Lidia precisa organizar atividades físicas e cuidados pessoais, marcar o que realizou e consultar sua evolução. O painel deve tornar a rotina fácil de ajustar e permitir que o histórico continue disponível depois de fechar ou recarregar a página.
 
-## Objetivos do MVP
+## Objetivos
 
-- Exibir um painel diário focado, com data, rotina, contagem de concluídos e indicador de progresso.
-- Apresentar um conjunto inicial de hábitos com rótulos e sugestões de período do dia.
-- Permitir que o usuário marque um hábito como concluído ou não concluído e atualize imediatamente o progresso diário.
-- Permitir que o usuário adicione um hábito durante a sessão atual.
-- Funcionar bem em telas estreitas de dispositivos móveis e em desktops, com controles acessíveis pelo teclado.
+- Abrir automaticamente na data atual de São Paulo e oferecer navegação por dias e calendário.
+- Incluir exemplos de treino de força, cardio/caminhada, alongamento e hidratação.
+- Permitir adicionar, editar e excluir atividades, definindo nome, categoria e turno.
+- Marcar e desmarcar a conclusão de cada atividade na data selecionada.
+- Calcular o progresso diário, os dias ativos da semana atual (segunda a domingo) e a sequência com base nos registros reais.
+- Exibir histórico por data e permitir abrir qualquer dia registrado.
+- Salvar imediatamente no dispositivo e permitir ativar Firestore com configuração explícita.
 
-## Limites do MVP
+## Fora de escopo
 
-O MVP atual é um protótipo executado no lado do cliente (*client-side*). Os exemplos de hábitos e as edições ficam armazenados apenas no estado do componente e são redefinidos ao recarregar a página. Contas de usuário, sincronização na nuvem, armazenamento local persistente, edição ou exclusão de hábitos, lembretes, histórico, análises, colaboração e integrações estão fora do escopo. A exibição de sequência (*streak*) e data é apenas ilustrativa e não deve ser tratada como dado calculado do usuário.
+O produto não inclui autenticação, compartilhamento, lembretes, prescrição de exercícios, integração com dispositivos ou aconselhamento médico. A configuração Firestore é opcional e exige regras seguras preparadas no projeto Firebase; não é criado um sistema de identidade.
 
-## Fluxo Principal
+## Fluxos principais
 
-1. Abrir o painel e revisar os hábitos do dia.
-2. Alternar o estado dos hábitos conforme forem concluídos e acompanhar a atualização da contagem e do progresso.
-3. Digitar o nome de um hábito e enviar para adicioná-lo à lista de hoje.
-4. Recarregar a página restaura o estado inicial neste protótipo.
+1. Ao abrir o painel, a data corrente é calculada no fuso `America/Sao_Paulo`, e a rotina é carregada do repositório configurado.
+2. Lidia navega entre datas pelo calendário, pelos botões anterior/próximo ou pelos dias da semana.
+3. Ela conclui uma atividade; o registro daquela data é atualizado e os indicadores são recalculados.
+4. Ela cria, edita ou exclui uma atividade da rotina. Registros históricos guardam uma cópia do nome e da categoria concluídos.
+5. Ao selecionar uma data do histórico, a rotina abre naquele dia.
 
-## Critérios de Aceite
+## Regras de produto
 
-- O painel é renderizado em português e se adapta às larguras de dispositivos móveis e desktops.
-- Alternar qualquer hábito atualiza seu estado visual e o resumo de conclusão sem navegação de página.
-- Envios vazios ou contendo apenas espaços em branco não criam um hábito.
-- Um nome válido enviado aparece na lista e o campo de entrada é limpo.
-- Os controles possuem nomes acessíveis e podem ser utilizados pelo teclado.
+- As datas são chaves `AAAA-MM-DD`; operações de calendário usam dias UTC para evitar deslocamentos de horário de verão, e a data corrente usa São Paulo.
+- O indicador semanal cobre a semana corrente de segunda a domingo, mesmo ao consultar outra data.
+- A sequência conta dias consecutivos com ao menos uma atividade concluída; se hoje ainda não houver conclusão, começa a verificar pelo dia anterior.
+- Apagar uma atividade remove sua definição atual, mas preserva o snapshot de nome e categoria no histórico.
+- A rotina sem atividades é válida; nesse caso o progresso diário é zero.
+- Uma falha do Firestore conserva a cópia local. A interface identifica se está no modo local ou se há configuração Firebase ativa.
 
-## Considerações Futuras
+## Critérios de aceite
 
-Antes de adicionar persistência, defina um modelo estável de hábitos e conclusões, o comportamento de data e fuso horário e um caminho de migração. Mantenha a primeira implementação durável simples e informe claramente quando os dados forem armazenados local ou remotamente.
+- Data atual, calendário, navegação anterior/próximo e datas de histórico funcionam sem recarregar a página.
+- Atividades podem ser adicionadas, editadas e excluídas com nome obrigatório, categoria e turno.
+- Conclusões são independentes por data e permanecem após recarregar o navegador.
+- Semana e sequência refletem os registros persistidos, sem valores de demonstração.
+- A interface possui rótulos acessíveis, estados de foco visíveis e layout responsivo.
+- Sem variáveis Firebase, o app funciona somente com localStorage.

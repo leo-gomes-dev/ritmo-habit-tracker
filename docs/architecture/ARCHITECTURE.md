@@ -1,33 +1,48 @@
 # Arquitetura
 
-## Stack e Pontos de Entrada
+## Stack e implantação
 
-A aplicação utiliza Next.js 15 (App Router), React 19, TypeScript e Tailwind CSS 4. O arquivo `src/app/layout.tsx` fornece o documento raiz e os metadados; `src/app/page.tsx` é a rota do painel principal (*dashboard*); `src/app/globals.css` importa o Tailwind e atualmente define o tema base e os estilos do painel.
+O Ritmo usa Next.js 15 com App Router, React 19, TypeScript estrito, Tailwind CSS 4 e `lucide-react`. O Next.js exporta arquivos estáticos para `out/`; o GitHub Actions instala dependências, executa lint e build e publica esse artefato no GitHub Pages.
 
-## Responsabilidades das Pastas
+## Organização
 
 ```text
 src/
-  app/          rotas, layouts, metadados, estilos globais
-  components/   componentes de interface (UI) reutilizáveis
-  lib/          tipos de domínio, funções auxiliares puras, lógica compartilhada
-public/         imagens estáticas, ícones e outros ativos
+  app/          rota, layout, metadados e estilos globais
+  components/   painel interativo e componentes de interface
+  lib/
+    routine.ts  modelo de domínio e funções puras de calendário/progresso
+    storage/    contrato e implementações de persistência
 docs/
-  product/      escopo e requisitos do produto
-  architecture/ organização técnica e fluxo de dados
-  design/       tokens visuais e padrões de interface
+  product/      objetivos, fluxos e regras de produto
+  architecture/ arquitetura e decisões técnicas
+  design/       tokens e padrões visuais
 ```
 
-Mantenha a composição das rotas em `app/`; extraia um componente quando ele tiver uma responsabilidade distinta ou for reutilizado. Mantenha cálculos puros (como totais de conclusão) em `lib/` quando precisarem de reutilização ou testes focados. Não crie abstrações para marcações de uso único sem um benefício claro.
+`page.tsx` encaminha para o `RoutineDashboard`, o limite interativo que controla formulário, seleção de data e estados visuais. O domínio de rotina e os cálculos permanecem em `src/lib/routine.ts`.
 
-## Fluxo de Dados Atual
+## Modelo de dados
 
-`page.tsx` é um *Client Component* porque o MVP utiliza estado do React e eventos de formulário. Ele inicializa uma lista de hábitos de exemplo, alterna o valor `done` de um hábito, calcula a contagem de concluídos e o progresso a partir dessa lista e adiciona um novo nome válido enviado. O estado fica apenas em memória; recarregar a página restaura os dados de exemplo. A sequência (*streak*) e a data na interface atual são apenas exemplos visuais, e não dados de domínio calculados.
+- `Activity`: identificador, nome, categoria e turno definidos na rotina atual.
+- `Completion`: snapshot do identificador, nome e categoria da atividade concluída.
+- `RoutineData`: definições atuais e mapa `completions` de chave de data ISO para snapshots concluídos.
 
-## Caminho de Evolução
+O snapshot mantém o histórico legível quando uma atividade atual é renomeada ou removida. A conclusão é identificada pela combinação de atividade e data.
 
-Quando a persistência for introduzida, defina primeiro os registros tipados de domínio e a semântica de datas em `src/lib/`. Adicione uma camada de armazenamento ou serviço nessa pasta, mantenha os componentes de interface focados na renderização e nas ações do usuário e torne explícitos os estados de carregamento e erro (*loading/error*). Utilize *Server Components* para futuras leituras vindas do servidor sempre que possível, isolando apenas os controles interativos como *Client Components*. Documente qualquer alteração nesse fluxo antes de introduzir autenticação ou armazenamento remoto.
+## Datas e cálculos
 
-## Fluxo de Estilização
+A data atual é obtida com `Intl.DateTimeFormat` no fuso `America/Sao_Paulo`. As datas selecionadas são chaves `YYYY-MM-DD`; deslocamentos e comparações semanais usam UTC para evitar alterações por fuso ou horário de verão. O resumo semanal sempre calcula segunda a domingo da semana atual. A sequência parte de hoje quando há conclusão hoje; caso contrário verifica a partir de ontem e conta dias consecutivos com ao menos um registro.
 
-O Tailwind é carregado em `src/app/globals.css` por meio de `@import "tailwindcss"`. Variáveis CSS globais atualmente fornecem a paleta da marca e as regras base. Consulte `docs/design/DESIGN_TOKENS.md` para obter os valores oficiais e orientações sobre como mapeá-los nos tokens de tema do Tailwind.
+## Repositório de persistência
+
+`RoutineRepository` expõe `load()` e `save()` assíncronos e informa o modo ativo. `LocalStorageRoutineRepository` é o padrão e usa a chave versionada `ritmo:lidia-gomes:v1`. A leitura valida o formato básico e devolve uma rotina inicial quando não há valor ou o JSON está inválido.
+
+Quando `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` e `NEXT_PUBLIC_FIREBASE_APP_ID` estão presentes no build, `FirebaseRoutineRepository` usa Firestore no documento `routines/lidia-gomes`. Ele também mantém o cache local; falhas remotas voltam ao cache para preservar o uso local. O SDK é inicializado somente no navegador.
+
+O Firebase Web config é público e incorporado ao JavaScript estático. Não colocar credenciais administrativas ou service account em variáveis `NEXT_PUBLIC_*`. O projeto Firebase precisa definir regras de leitura e gravação adequadas. Como o produto não tem autenticação, a ativação de Firestore deve vir acompanhada de uma estratégia de acesso segura; o app não tenta abrir regras automaticamente.
+
+O workflow aceita os valores em GitHub Actions Variables ou Secrets com o mesmo nome. Variáveis ausentes deixam o build no modo local. O arquivo `.env.example` lista a configuração suportada sem valores reais.
+
+## Estados e limitações
+
+O painel aguarda hidratação para escolher a data correta e carregar dados no navegador. Sem Firebase, os dados existem apenas no navegador e dispositivo em que foram criados. Em configuração Firebase sem regras compatíveis, a cópia local continua funcionando; os dados não são sincronizados até o Firestore autorizar as operações.
