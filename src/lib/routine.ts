@@ -33,6 +33,7 @@ export interface DayWellness {
 }
 
 export interface ProfileSettings {
+  displayName: string;
   photoDataUrl: string | null;
   avatarIcon: AvatarIcon;
   avatarColor: AvatarColor;
@@ -46,6 +47,7 @@ export interface RoutineData {
 }
 
 export const DEFAULT_PROFILE: ProfileSettings = {
+  displayName: "Visitante",
   photoDataUrl: null,
   avatarIcon: "sparkles",
   avatarColor: "#7C5DFA",

@@ -1,17 +1,16 @@
 # Ritmo — no seu ritmo, do seu jeito
 
-O Ritmo é um cantinho pessoal para Lidia acompanhar movimento e bem-estar com alegria e sem cobranças. A rotina guarda treinos, água e como foi o dia, além de celebrar cada passo com XP e medalhas.
+O Ritmo ajuda qualquer pessoa a acompanhar treinos, água e bem-estar com leveza. Personalize seu nome e avatar, registre sua rotina e veja sua evolução com XP e medalhas.
 
-## O que tem por aqui
+## Recursos
 
-- Data atual de São Paulo, calendário e navegação pelo histórico.
-- Atividades de força, cardio, mobilidade e bem-estar, com criação, edição e exclusão.
-- Progresso diário e semanal e sequência calculados com registros reais.
-- 10 XP por atividade concluída, níveis e quatro conquistas positivas.
-- Contador diário de água, humor e nota opcional.
-- Perfil personalizável com foto redimensionada ou avatar ilustrado e cores.
-- Salvamento no navegador e adaptador opcional para Firebase Firestore.
-- Instalação como PWA em Android/Chrome e iOS/Safari, com app shell offline.
+- Data atual de São Paulo, navegação pelo calendário e histórico.
+- Atividades de força, cardio, mobilidade e bem-estar com criação, edição e exclusão.
+- Progresso diário e semanal, sequência, níveis e conquistas calculados pelo histórico.
+- Registro diário de água, humor e nota opcional.
+- Perfil editável com nome, foto redimensionada ou avatar ilustrado.
+- Cache local imediato e sincronização opcional com Firebase Authentication anônimo e Cloud Firestore.
+- Instalação como PWA e acesso ao app shell offline.
 
 ## Desenvolvimento
 
@@ -22,36 +21,18 @@ npm ci
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000). Valide com:
+Valide as alterações com `npm run lint` e `npm run build`.
 
-```bash
-npm run lint
-npm run build
-```
+## Firebase e dados
 
-## Dados e Firebase
+Os dados são armazenados inicialmente no navegador sob a chave `ritmo:user:v1`. Com Firebase disponível, o app autentica anonimamente cada navegador e sincroniza o documento `users/{uid}` no Cloud Firestore. O cache local continua funcionando sem conexão e as alterações pendentes são enviadas quando a rede retorna. O indicador no perfil informa o estado atual.
 
-Por padrão, tudo fica no armazenamento local deste navegador com a chave `ritmo:lidia-gomes:v1`. Uma foto é reduzida para até 360 px e salva como JPEG Base64. Os dados não são enviados a outros usuários.
+As variáveis `NEXT_PUBLIC_FIREBASE_*` estão listadas em `.env.example`. Crie `.env.local` para substituir os valores padrão do projeto `ritmo-8dddf`; esse arquivo é ignorado pelo Git. Valores `NEXT_PUBLIC_*` ficam visíveis no bundle público e não devem conter credenciais administrativas.
 
-Para tentar sincronizar com Firestore, configure as quatro variáveis essenciais de `.env.example` no ambiente de build. O GitHub Actions lê Actions Variables e, como alternativa, Secrets com os mesmos nomes. A configuração web `NEXT_PUBLIC_*` aparece no JavaScript público do site; não coloque credenciais de servidor nesse grupo. Firestore usa o documento `routines/lidia-gomes` e precisa de regras de acesso adequadas. O projeto ainda não tem autenticação, portanto não use regras abertas para dados pessoais. Se o serviço remoto não autorizar uma operação, o cache local continua disponível.
+No Firebase Console, habilite o provedor **Anonymous** em Authentication e publique as regras de [firestore.rules](firestore.rules). As regras limitam leitura e gravação ao UID autenticado. A autenticação anônima cria uma identidade por navegador; os dados só acompanham outro dispositivo se houver uma forma adicional de vincular ou recuperar a conta.
 
-## Instalar e usar offline
+## PWA e publicação
 
-O site inclui `public/manifest.webmanifest`, ícones PNG e um Service Worker. Em Android/Chrome, use o botão **Instalar app** quando ele aparecer. No Safari do iPhone ou iPad, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. A primeira abertura precisa de rede para carregar o app e instalar o cache. Depois disso, o app shell, a última página visitada e os ativos estáticos ficam disponíveis offline; os dados continuam sendo salvos localmente.
+Em Android/Chrome, use **Instalar app** quando o botão aparecer. No Safari do iPhone ou iPad, escolha **Compartilhar > Adicionar à Tela de Início**. O app shell e os ativos em cache podem abrir offline; os dados são sempre gravados localmente e sincronizados com a nuvem quando houver conexão.
 
-O manifest, os ícones e o Service Worker usam o subcaminho `/ritmo-habit-tracker/` no GitHub Pages e a raiz durante o desenvolvimento local.
-
-## Estrutura
-
-```text
-src/
-  app/          layout, rota e tokens visuais
-  components/   dashboard e controles da rotina
-  lib/          modelo, cálculos e adaptadores de armazenamento
-docs/
-  product/      requisitos e experiência
-  architecture/ decisões e fluxo de dados
-  design/       paleta, tipografia e componentes visuais
-```
-
-O Next.js gera um site estático em `out/`, publicado no GitHub Pages pelo workflow `.github/workflows/deploy.yml`.
+O build estático é publicado no GitHub Pages em <https://leo-gomes-dev.github.io/ritmo-habit-tracker/>. O workflow `.github/workflows/deploy.yml` executa instalação, lint, build e deploy da pasta `out`.
